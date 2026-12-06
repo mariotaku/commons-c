@@ -584,7 +584,7 @@ static void update_grid(lv_grid_t *grid) {
 }
 
 static void clear_rows(lv_grid_t *grid) {
-    for (int row_idx = LV_MAX(0, grid->row_start); row_idx < grid->row_end; row_idx++) {
+    for (int row_idx = LV_MAX(0, grid->row_start); row_idx <= grid->row_end; row_idx++) {
         for (int col_idx = 0; col_idx < grid->column_count; col_idx++) {
             int position = row_idx * grid->column_count + col_idx;
             if (position >= grid->item_count) continue;
@@ -602,23 +602,22 @@ static void fill_rows(lv_grid_t *grid, int row_start, int row_end) {
     // Put excess items to recycler
     for (int row_idx = LV_MAX(0, old_start); row_idx < row_start; row_idx++) {
         for (int col_idx = 0; col_idx < grid->column_count; col_idx++) {
-            int position = row_idx * grid->column_count + col_idx;
-            if (position >= grid->item_count) continue;
-            grid_recycle_item(grid, position, false);
+            grid_recycle_item(grid, row_idx * grid->column_count + col_idx, true);
         }
     }
     for (int row_idx = LV_MAX(0, row_end + 1); row_idx <= old_end; row_idx++) {
         for (int col_idx = 0; col_idx < grid->column_count; col_idx++) {
-            int position = row_idx * grid->column_count + col_idx;
-            if (position >= grid->item_count) continue;
-            grid_recycle_item(grid, position, false);
+            grid_recycle_item(grid, row_idx * grid->column_count + col_idx, true);
         }
     }
     // Refresh
     for (int row_idx = row_start; row_idx <= row_end; row_idx++) {
         for (int col_idx = 0; col_idx < grid->column_count; col_idx++) {
             int position = row_idx * grid->column_count + col_idx;
-            if (position >= grid->item_count) break;
+            if (position >= grid->item_count) {
+                grid_recycle_item(grid, position, true);
+                continue;
+            }
             bool created = false;
             lv_obj_t *item = grid_obtain_item(grid, position, &created);
             if (created) {
